@@ -31,7 +31,7 @@ npx skills update
 |-------|---------|------|
 | [codemap](skills/codemap/SKILL.md) | 自动 | 在项目根目录维护 `codemap.md`（功能 → 代码路径的索引）。改代码前先查索引定位文件，改代码后检查索引是否需要更新；首次使用时自动生成索引，并在 `AGENTS.md` 中加入使用提醒。 |
 | [grill-me](skills/grill-me/SKILL.md) | 手动 `/grill-me` | 围绕一个方案或想法连续追问：把决策画成树，每轮只问当前能回答的问题并给出建议答案，直到没有未决项。 |
-| [html](skills/html/SKILL.md) | 手动 `/html` | 把复杂回答做成一页 HTML：模型写 Markdown 草稿，自带 CLI 负责排版和图表。需要 Node.js 20 或更高版本。 |
+| [html](skills/html/SKILL.md) | 手动 `/html` | 把一件事讲成一页可直接打开的 HTML。按问题组织结构和图，过程、状态和数量优先用可步进的 SVG 动画或动态图表。解释页写到当前目录的 `.tmp`，检查通过后自动打开。 |
 | [name-it](skills/name-it/SKILL.md) | 自动 / 手动 `/name-it` | 用外行话描述需求时，先告诉你这在该领域叫什么、有哪些成熟方案，以及你的需求与它们的差异，然后停下等你选方向。 |
 | [readback](skills/readback/SKILL.md) | 手动 `/readback` | 用 Agent 自己的话复述需求：目标、原因、范围、约束、完成标准，以及需要你确认的歧义，确认一致后再动手。 |
 
@@ -42,6 +42,6 @@ npx skills update
 | Skill | 来源 | 许可证 | 改动 |
 |-------|------|--------|------|
 | grill-me | [mattpocock/skills](https://github.com/mattpocock/skills) 中的 `grill-me` 与 `grilling`（提交 `665a2d04`） | MIT，见 [LICENSE](skills/grill-me/LICENSE) | 上游 `grill-me` 只负责调用 `grilling`，这里把 `grilling` 的正文合并进 `grill-me`，并合并两者的描述 |
-| html | [QingYunA/answer-me-with-html](https://github.com/QingYunA/answer-me-with-html) 中的 `answer-me-with-html`（提交 `0cb929d`） | MIT，见 [LICENSE](skills/html/LICENSE)；内嵌 Bangers 字体为 SIL OFL 1.1，见 [OFL-Bangers.txt](skills/html/licenses/OFL-Bangers.txt) | 目录和调用名改为 `html`；改为必须手动触发，去掉主动出页和 always-on |
+| html | 纸面颜色和间距借自 [tw93/Kami](https://github.com/tw93/Kami) | MIT | 只借用纸面颜色和间距；中文字体改用 Noto Sans SC，不调用 Kami 的模板、脚本或 PDF 流程，也不附带 Kami 的商用字体文件 |
 
 其余 skill 为原创。
