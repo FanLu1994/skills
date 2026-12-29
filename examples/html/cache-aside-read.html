@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>缓存没找到，谁去查数据库？</title>
+<style>
+:root{color-scheme:light dark;--page:#f5f4ed;--surface:#faf9f5;--text:#141413;--muted:#504e49;--brand:#1b365d;--tint:#eef2f7;--border:#e5e3d8}
+@media(prefers-color-scheme:dark){:root{--page:#141413;--surface:#30302e;--text:#f5f4ed;--muted:#c2c0b6;--brand:#8aa4c7;--tint:#243044;--border:#504e49}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--text);font:16px/1.65 "Noto Sans SC","Microsoft YaHei","DengXian",sans-serif}main{max-width:940px;margin:auto;padding:clamp(32px,7vw,80px) 20px}header{border-top:2px solid var(--text);padding:20px 0 16px}small,footer{font-size:14px;color:var(--muted)}h1,h2,h3{font-weight:500;line-height:1.3}h1{font-size:clamp(32px,5vw,40px);margin:16px 0}header p{font-size:18px;max-width:39em}figure{margin:12px 0 32px;padding:clamp(12px,3vw,32px);background:var(--surface);border:1px solid var(--border);border-radius:8px}.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:24px}.plot{overflow-x:auto}svg{display:block;width:100%;min-width:310px}svg text{text-anchor:middle;font-size:15px;fill:currentColor}.lane{stroke:var(--muted);stroke-dasharray:2 5}.message{color:var(--muted)}.message path{fill:none;stroke:currentColor;stroke-width:1.4}.active{color:var(--brand)}.active path{stroke-width:3}.active text{font-weight:600}.step{color:var(--brand);font-variant-numeric:tabular-nums}h2{font-size:24px;margin:8px 0}.detail{min-height:160px}.detail p{margin:10px 0}nav{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:16px}button{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--muted);border-radius:4px;padding:6px 14px;cursor:pointer}button:disabled{opacity:.45;cursor:default}#play{background:var(--brand);border-color:var(--brand);color:var(--page)}:focus-visible{outline:2px solid var(--brand);outline-offset:3px}a{color:var(--brand)}footer{border-top:1px solid var(--border);padding-top:16px;margin-top:24px}@media(max-width:650px){.layout{grid-template-columns:minmax(0,1fr);gap:8px}.detail{min-height:132px}main{padding-inline:16px}button{padding:6px 10px}}
+@media(prefers-reduced-motion:no-preference){.active path{animation:trace .55s ease-out}@keyframes trace{from{stroke-dasharray:1 400}to{stroke-dasharray:400 0}}}
+</style></head><body><main><header><small>系统设计笔记　/　旁路缓存（Cache-Aside）</small><h1>缓存没找到，谁去查数据库？</h1><p>应用接手。它从数据库取回记录，在缓存里留一份副本，再把结果交给发起请求的人。</p></header>
+<figure aria-label="读取一本书的简介" tabindex="0"><div class="layout"><div class="plot"><svg viewBox="20 0 316 302" role="img" aria-label="从上到下，应用先查缓存，收到未命中后查数据库，拿到书目再回填缓存。">
+<rect x="42" y="8" width="60" height="34" rx="4" fill="var(--tint)"/><text x="72" y="31">应用</text><path class="lane" d="M72 42 V290"/>
+<rect x="148" y="8" width="60" height="34" rx="4" fill="var(--tint)"/><text x="178" y="31">缓存</text><path class="lane" d="M178 42 V290"/>
+<rect x="270" y="8" width="60" height="34" rx="4" fill="var(--tint)"/><text x="300" y="31">数据库</text><path class="lane" d="M300 42 V290"/>
+<g class="message" id="message-0"><text x="125" y="66">查询书目</text><path d="M72 74 H178 m-6 -4 l6 4 l-6 4"/></g>
+<g class="message" id="message-1"><text x="125" y="115">返回未命中</text><path d="M178 123 H72 m6 -4 l-6 4 l6 4"/></g>
+<g class="message" id="message-2"><text x="186" y="164">按书号查询</text><path d="M72 172 H300 m-6 -4 l6 4 l-6 4"/></g>
+<g class="message" id="message-3"><text x="186" y="213">返回书目</text><path d="M300 221 H72 m6 -4 l-6 4 l6 4"/></g>
+<g class="message" id="message-4"><text x="125" y="262">回填书目</text><path d="M72 270 H178 m-6 -4 l6 4 l-6 4"/></g></svg></div><figcaption class="detail" aria-live="polite"><small class="step" id="progress"></small><h2 id="stage"></h2><p id="description"></p></figcaption></div>
+<nav aria-label="演示控制"><button id="play">播放</button><button id="prev">上一步</button><button id="next">下一步</button><button id="reset">重来</button></nav></figure>
+<h2>再打开同一本书呢？</h2><p>如果缓存里的书目仍然有效，应用查到副本就能返回简介。副本过期或被移除后，下一次请求会重新走一遍图中的路径。</p>
+<footer>参考资料　<a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside">Microsoft Azure 架构中心 · Cache-Aside 模式</a></footer>
+</main><script>
+const steps = [["查询书目","应用拿着书号向缓存查询，看看是否已有这本书的简介。"],["返回未命中","缓存里没有这个书号的副本。应用还需要去数据库取书目。"],["按书号查询","应用把同一个书号交给数据库。此时缓存仍然是空的。"],["返回书目","数据库把书目交给应用。现在应用手里有了简介，可以用它填充缓存。"],["回填书目","应用把书目写入缓存，再把简介返回给读者。只要这份副本仍然有效，下次读取就能少查一次数据库。"]];
+const get = id => document.getElementById(id);
+let current = 0;
+let timer = null;
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  get('play').textContent = '播放';
+}
+function show(index) {
+  current = Math.max(0, Math.min(steps.length - 1, index));
+  document.querySelectorAll('.message').forEach((row, i) => row.classList.toggle('active', i === current));
+  get('progress').textContent = '读取书目　' + (current + 1) + ' / ' + steps.length;
+  get('stage').textContent = steps[current][0];
+  get('description').textContent = steps[current][1];
+  get('prev').disabled = current === 0;
+  get('next').disabled = current === steps.length - 1;
+  if (get('next').disabled) stop();
+}
+function seek(index) { stop(); show(index); }
+function toggle() {
+  if (timer !== null) { stop(); return; }
+  if (current === steps.length - 1) show(0);
+  get('play').textContent = '暂停';
+  timer = setInterval(() => show(current + 1), 2600);
+}
+get('play').onclick = toggle;
+get('prev').onclick = () => seek(current - 1);
+get('next').onclick = () => seek(current + 1);
+get('reset').onclick = () => seek(0);
+document.querySelector('figure').addEventListener('keydown', event => {
+  if (event.key === 'ArrowRight') seek(current + 1);
+  else if (event.key === 'ArrowLeft') seek(current - 1);
+  else if (event.code === 'Space' && event.target.tagName !== 'BUTTON') toggle();
+  else return;
+  event.preventDefault();
+});
+show(0);
+</script></body></html>

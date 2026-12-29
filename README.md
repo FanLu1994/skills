@@ -31,7 +31,7 @@ npx skills update
 |-------|---------|------|
 | [codemap](skills/codemap/SKILL.md) | 自动 | 在项目根目录维护 `codemap.md`（功能 → 代码路径的索引）。改代码前先查索引定位文件，改代码后检查索引是否需要更新；首次使用时自动生成索引，并在 `AGENTS.md` 中加入使用提醒。 |
 | [grill-me](skills/grill-me/SKILL.md) | 手动 `/grill-me` | 围绕一个方案或想法连续追问：把决策画成树，每轮只问当前能回答的问题并给出建议答案，直到没有未决项。 |
-| [html](skills/html/SKILL.md) | 手动 `/html` | 把一件事讲成一页可直接打开的 HTML。按问题组织结构和图，过程、状态和数量优先用可步进的 SVG 动画或动态图表。解释页写到当前目录的 `.tmp`，检查通过后自动打开。 |
+| [html](skills/html/SKILL.md) | 手动 `/html` | 把一件事讲成一页可直接打开的 HTML。按问题组织结构和图，并列比较用表或静图，需追踪中间状态时用步进图。解释页写到当前目录的 `.tmp`，检查通过后自动打开。[示例：缓存没找到，谁去查数据库？](examples/html/cache-aside-read.html) |
 | [name-it](skills/name-it/SKILL.md) | 自动 / 手动 `/name-it` | 用外行话描述需求时，先告诉你这在该领域叫什么、有哪些成熟方案，以及你的需求与它们的差异，然后停下等你选方向。 |
 | [readback](skills/readback/SKILL.md) | 手动 `/readback` | 用 Agent 自己的话复述需求：目标、原因、范围、约束、完成标准，以及需要你确认的歧义，确认一致后再动手。 |
 
